@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Market13 · Live Agentic Market Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0c0f;--bg2:#0d1014;--panel:#12161c;--panel2:#161b22;
+  --line:#232a33;--line2:#2c3540;--txt:#eae7df;--muted:#97a0ab;--dim:#5d6773;
+  --up:#37d39a;--down:#fb6f84;--flat:#9aa6b5;--accent:#e6b450;--accent-dim:#8f7026;--teal:#6ee7d6;
+  --serif:'Fraunces',Georgia,serif;--sans:'Hanken Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+}
+body{font-family:var(--sans);color:var(--txt);min-height:100vh;font-size:14px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;background-attachment:fixed;
+  background:radial-gradient(1100px 520px at 88% -12%,rgba(230,180,80,.07),transparent 60%),
+             radial-gradient(900px 500px at 8% 110%,rgba(110,231,214,.05),transparent 55%),var(--bg);}
+.shell{max-width:1280px;margin:0 auto;padding:0 18px 80px}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+  gap:14px;flex-wrap:wrap;padding:14px 18px;margin:0 -18px;border-bottom:1px solid var(--line);
+  background:rgba(10,12,15,.82);backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:13px}
+.mark{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-family:var(--serif);
+  font-weight:600;font-size:18px;color:var(--bg);background:linear-gradient(145deg,var(--accent),#caa03f);
+  box-shadow:0 6px 22px rgba(230,180,80,.28),inset 0 1px 0 rgba(255,255,255,.3)}
+.brand h1{font-family:var(--serif);font-size:21px;font-weight:600;line-height:1}
+.brand h1 b{color:var(--accent);font-weight:700}
+.brand .tag{font-family:var(--mono);font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:1.4px;margin-top:4px}
+.ctrls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.live{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;color:var(--muted);
+  padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.dot.on{background:var(--up);animation:pulse 1.8s infinite}
+.dot.busy{background:var(--accent);animation:pulse 1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(55,211,154,.5)}70%{box-shadow:0 0 0 7px rgba(55,211,154,0)}100%{box-shadow:0 0 0 0 rgba(55,211,154,0)}}
+button{font-family:var(--sans);font-weight:600;font-size:13px;cursor:pointer;border:1px solid var(--line2);
+  border-radius:9px;padding:9px 15px;color:var(--txt);background:var(--panel2);transition:.18s}
+button:hover{border-color:var(--accent-dim);color:var(--accent)}
+button.primary{background:linear-gradient(145deg,var(--accent),#cda23f);color:#1a1408;border:none;box-shadow:0 5px 18px rgba(230,180,80,.25)}
+button.primary:hover{filter:brightness(1.07);color:#1a1408}
+button:disabled{opacity:.5;cursor:not-allowed}
+.toggle{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;color:var(--muted);user-select:none;cursor:pointer}
+.sw{width:34px;height:19px;border-radius:11px;background:var(--line);position:relative;transition:.2s;border:1px solid var(--line2)}
+.sw.on{background:var(--accent-dim)}
+.sw i{position:absolute;top:1.5px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--txt);transition:.2s}
+.sw.on i{left:16px;background:var(--accent)}
+.tickwrap{margin:14px -18px 0;border-bottom:1px solid var(--line);background:var(--bg2);overflow:hidden}
+.tick{display:flex}
+.tk{padding:11px 20px;border-right:1px solid var(--line);white-space:nowrap;display:flex;flex-direction:column;gap:2px;min-width:150px}
+.tk .nm{font-family:var(--mono);font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.7px}
+.tk .v{font-family:var(--mono);font-size:15px;font-weight:600}
+.tk .c{font-family:var(--mono);font-size:11px;font-weight:500}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--flat)}
+.pipe{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.stage{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);
+  background:var(--panel);font-family:var(--mono);font-size:11px;color:var(--muted);transition:.2s}
+.stage.run{border-color:var(--accent-dim);color:var(--accent)}
+.stage.done{border-color:rgba(55,211,154,.3);color:var(--up)}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.stage.run .sdot{background:var(--accent);animation:pulse 1s infinite}
+.stage.done .sdot{background:var(--up)}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:920px){.grid{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:16px}
+.panel{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);
+  border-radius:14px;padding:18px;animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
+.ph h2{font-family:var(--serif);font-size:16px;font-weight:600}
+.ph .agent{font-family:var(--mono);font-size:9.5px;color:var(--dim);text-transform:uppercase;
+  letter-spacing:1px;border:1px solid var(--line);padding:3px 7px;border-radius:6px}
+.empty{color:var(--dim);font-family:var(--mono);font-size:12px;padding:14px 0;text-align:center}
+.comm{font-size:14.5px;line-height:1.72;color:#ddd9d0}
+.comm p{margin-bottom:11px}
+.mood{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.mood .lbl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.mood .score{font-family:var(--mono);font-size:24px;font-weight:700}
+.mood .name{font-family:var(--serif);font-size:14px;font-style:italic}
+.bar{height:9px;border-radius:6px;position:relative;background:linear-gradient(90deg,#c0394f,#e6b450 50%,#37d39a)}
+.bar .nub{position:absolute;top:-4px;width:4px;height:17px;border-radius:3px;background:var(--txt);
+  box-shadow:0 0 0 3px var(--bg),0 2px 6px rgba(0,0,0,.5);transform:translateX(-50%);transition:left .6s cubic-bezier(.4,1.3,.5,1)}
+.scaleends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:var(--dim);margin-top:6px;text-transform:uppercase;letter-spacing:.6px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:10px;overflow:hidden;border:1px solid var(--line);margin-top:16px}
+.st{background:var(--panel);padding:12px 13px}
+.st .k{font-family:var(--mono);font-size:9.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px}
+.st .vv{font-family:var(--mono);font-size:15px;font-weight:600}
+.heat{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+@media(max-width:520px){.heat{grid-template-columns:repeat(2,1fr)}}
+.hcell{border-radius:9px;padding:11px 10px;border:1px solid var(--line);display:flex;flex-direction:column;gap:3px;transition:.18s}
+.hcell:hover{transform:translateY(-2px);border-color:var(--line2)}
+.hcell .hn{font-size:12px;font-weight:600}
+.hcell .hc{font-family:var(--mono);font-size:13px;font-weight:600}
+.movers{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:520px){.movers{grid-template-columns:1fr}}
+.mcol h3{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:8px}
+.mrow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.mrow:last-child{border:none}
+.mrow .t{font-family:var(--mono);font-size:12.5px;font-weight:500}
+.mrow .p{font-family:var(--mono);font-size:12.5px;font-weight:600}
+.scn{border:1px solid var(--line);border-radius:11px;padding:13px;margin-bottom:10px;background:var(--panel)}
+.scn:last-child{margin-bottom:0}
+.scn .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.scn .nm{font-family:var(--serif);font-size:14px;font-weight:600}
+.scn .pr{font-family:var(--mono);font-size:15px;font-weight:700}
+.scn .meta{font-size:12px;color:var(--muted);line-height:1.5}
+.scn .meta b{color:var(--txt);font-weight:600}
+.scn .probbar{height:4px;border-radius:3px;background:var(--line);margin-top:9px;overflow:hidden}
+.scn .probbar i{display:block;height:100%;border-radius:3px}
+.bull{color:var(--up)}.bear{color:var(--down)}.base{color:var(--accent)}
+.news .ni{padding:10px 0;border-bottom:1px solid var(--line)}
+.news .ni:last-child{border:none}
+.news .nt{font-size:13px;font-weight:500;line-height:1.45;margin-bottom:4px}
+.news .nt a{color:inherit;text-decoration:none}
+.news .nt a:hover{color:var(--accent)}
+.news .nm2{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;color:var(--dim)}
+.badge{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.5px;padding:2px 6px;border-radius:5px;border:1px solid var(--line)}
+.badge.bullish{color:var(--up);border-color:rgba(55,211,154,.3)}
+.badge.bearish{color:var(--down);border-color:rgba(251,111,132,.3)}
+.badge.neutral{color:var(--flat)}
+.risk{list-style:none;display:flex;flex-direction:column;gap:9px}
+.risk li{display:flex;gap:9px;font-size:13px;color:#d6d2c9;line-height:1.5}
+.risk li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--down);margin-top:7px;box-shadow:0 0 8px rgba(251,111,132,.5)}
+.ask{margin-top:16px}
+.askbar{display:flex;gap:9px}
+.ask input{flex:1;font-family:var(--sans);font-size:14px;color:var(--txt);background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:12px 15px;outline:none}
+.ask input:focus{border-color:var(--accent-dim)}
+.ans{margin-top:13px;font-size:14px;line-height:1.7;color:#dcd8cf;white-space:pre-wrap}
+.hint{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:6px}
+.foot{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--dim);text-align:center;line-height:1.7}
+.foot b{color:var(--muted)}
+.skel{height:11px;border-radius:5px;margin-bottom:9px;background:linear-gradient(90deg,var(--panel),var(--panel2),var(--panel));background-size:200% 100%;animation:sh 1.3s infinite}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* chart */
+.chiprow{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:10.5px;padding:5px 11px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;transition:.15s}
+.chip:hover{border-color:var(--line2)}
+.chip.on{border-color:var(--accent-dim);color:var(--accent);background:rgba(230,180,80,.07)}
+.chartwrap{margin-top:6px}
+.chartmeta{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.chartmeta .px{font-family:var(--mono);font-size:22px;font-weight:700}
+.chartmeta .ch{font-family:var(--mono);font-size:13px;font-weight:600}
+.chartmeta .lab{font-family:var(--mono);font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.8px;margin-left:auto}
+svg.spark{width:100%;height:160px;display:block}
+/* watchlist */
+.wl{display:flex;flex-direction:column;gap:0}
+.wlrow{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.wlrow:last-child{border:none}
+.wlrow .s{font-family:var(--mono);font-size:13px;font-weight:600}
+.wlrow .r{display:flex;align-items:center;gap:12px}
+.wlrow .px{font-family:var(--mono);font-size:13px}
+.wlrow .pc{font-family:var(--mono);font-size:12.5px;font-weight:600;min-width:64px;text-align:right}
+.wlrow .x{cursor:pointer;color:var(--dim);font-size:15px;line-height:1;padding:0 2px}
+.wlrow .x:hover{color:var(--down)}
+.wladd{display:flex;gap:8px;margin-top:12px}
+.wladd input{flex:1;font-family:var(--mono);font-size:12.5px;color:var(--txt);background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:9px 12px;outline:none;text-transform:uppercase}
+.wladd input:focus{border-color:var(--accent-dim)}
+.wladd button{padding:9px 14px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <div class="mark">M13</div>
+      <div><h1>Market<b>13</b></h1><div class="tag">Live Agentic Market Intelligence · NSE/BSE</div></div>
+    </div>
+    <div class="ctrls">
+      <div class="live"><span class="dot" id="dot"></span><span id="status">standby</span></div>
+      <div class="toggle" id="autoT"><span class="sw" id="sw"><i></i></span>auto 5m</div>
+      <button class="primary" id="runBtn">▶ Run Live Analysis</button>
+    </div>
+  </header>
+
+  <div class="tickwrap"><div class="tick" id="ticker">
+    <div class="tk" style="min-width:100%"><div class="nm">awaiting first run</div>
+    <div class="v" style="color:var(--dim);font-size:13px">Click <b style="color:var(--accent)">Run Live Analysis</b> to pull current market data.</div></div>
+  </div></div>
+
+  <div class="pipe" id="pipe" style="display:none">
+    <div class="stage" data-s="pulse"><span class="sdot"></span>① Pulse · indices/vix/breadth</div>
+    <div class="stage" data-s="data"><span class="sdot"></span>② Sectors · movers/macro/news</div>
+    <div class="stage" data-s="reason"><span class="sdot"></span>③ Forecast · mood/risk</div>
+    <div class="stage" data-s="write"><span class="sdot"></span>④ Commentary</div>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <div class="panel"><div class="ph"><h2>Intraday</h2><span class="chiprow" id="chartChips"></span></div>
+        <div id="chart"><div class="empty">—</div></div></div>
+      <div class="panel"><div class="ph"><h2>AI Market Commentary</h2><span class="agent" id="llmTag">commentary agent</span></div>
+        <div id="commentary"><div class="empty">No commentary yet — run the pipeline.</div></div>
+        <div id="mood"></div><div id="levels"></div></div>
+      <div class="panel"><div class="ph"><h2>Sector Heatmap</h2><span class="agent">sector agent</span></div>
+        <div id="heat"><div class="empty">—</div></div></div>
+      <div class="panel"><div class="ph"><h2>Top Movers</h2><span class="agent">movers agent</span></div>
+        <div id="movers"><div class="empty">—</div></div></div>
+    </div>
+    <div class="col">
+      <div class="panel"><div class="ph"><h2>Watchlist</h2><span class="agent">live · editable</span></div>
+        <div class="wl" id="watchlist"><div class="empty">—</div></div>
+        <div class="wladd"><input id="wlIn" placeholder="ADD SYMBOL e.g. WIPRO" />
+          <button class="primary" id="wlBtn">+</button></div></div>
+      <div class="panel"><div class="ph"><h2>What Happens Next</h2><span class="agent">forecast agent</span></div>
+        <div id="forecast"><div class="empty">—</div></div></div>
+      <div class="panel"><div class="ph"><h2>News & Sentiment</h2><span class="agent">news agent</span></div>
+        <div id="news"><div class="empty">—</div></div></div>
+      <div class="panel"><div class="ph"><h2>Flows & Macro</h2><span class="agent">macro agent</span></div>
+        <div id="macro"><div class="empty">—</div></div></div>
+      <div class="panel"><div class="ph"><h2>Risk Desk</h2><span class="agent">risk agent</span></div>
+        <div id="risk"><div class="empty">—</div></div></div>
+    </div>
+  </div>
+
+  <div class="panel ask"><div class="ph"><h2>Ask Market13</h2><span class="agent">research agent</span></div>
+    <div class="askbar"><input id="askIn" placeholder='e.g. "Why is Bank Nifty moving today?"' />
+      <button class="primary" id="askBtn">Ask</button></div>
+    <div class="hint">Requires an LLM key (set ANTHROPIC_API_KEY). Live panels work without it.</div>
+    <div class="ans" id="ans"></div></div>
+
+  <div class="foot" id="foot">MARKET13 · not yet synced<br>
+    Multi-agent system · live figures may lag the exchange. Verify against official NSE/BSE.
+    Descriptive analysis — <b>not investment advice.</b></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cls=n=>n>0?'up':n<0?'down':'flat';
+const sgn=n=>n==null?'—':(n>0?'+':'')+Number(n).toFixed(2);
+const fmt=n=>n==null?'—':Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const heat=p=>{if(p==null)return['var(--panel)','var(--flat)'];const a=Math.min(Math.abs(p)/2.5,1);
+  return p>=0?[`rgba(55,211,154,${.08+a*.22})`,'var(--up)']:[`rgba(251,111,132,${.08+a*.22})`,'var(--down)'];};
+let auto=false,timer=null,busy=false;
+
+function setStage(s,c){document.querySelectorAll(`.stage[data-s="${s}"]`).forEach(e=>e.className='stage '+c);}
+function skel(el,n){el.innerHTML=Array.from({length:n}).map((_,k)=>`<div class="skel" style="width:${100-k*12}%"></div>`).join('');}
+
+async function run(){
+  if(busy)return;busy=true;
+  $('runBtn').disabled=true;$('runBtn').textContent='Running…';
+  $('dot').className='dot busy';$('status').textContent='agents working';
+  $('pipe').style.display='flex';
+  ['pulse','data','reason','write'].forEach(s=>setStage(s,'run'));
+  skel($('commentary'),4);skel($('heat'),3);skel($('movers'),3);skel($('forecast'),3);skel($('news'),4);skel($('macro'),3);skel($('risk'),3);
+  try{
+    const r=await fetch('/api/snapshot');const d=await r.json();
+    setStage('pulse','done');setStage('data','done');setStage('reason','done');setStage('write','done');
+    render(d);
+    loadWatchlist();
+    $('dot').className='dot on';$('status').textContent='live · '+(d.market_status||'synced');
+  }catch(e){
+    $('status').textContent='error';$('commentary').innerHTML=`<div class="empty">Could not reach backend. Is the server running?</div>`;
+  }
+  $('runBtn').disabled=false;$('runBtn').textContent='↻ Refresh';busy=false;
+}
+
+function render(d){
+  window.__intraday=d.intraday||{};renderIntraday();
+  // ticker
+  let t=(d.indices||[]).map(i=>`<div class="tk"><div class="nm">${i.name}</div>
+    <div class="v">${fmt(i.last)}</div><div class="c ${cls(i.change_pct)}">${sgn(i.change)} (${sgn(i.change_pct)}%)</div></div>`).join('');
+  if(d.vix!=null)t+=`<div class="tk"><div class="nm">India VIX</div><div class="v">${fmt(d.vix)}</div><div class="c flat">volatility</div></div>`;
+  const br=d.breadth||{};
+  t+=`<div class="tk"><div class="nm">Breadth A/D</div><div class="v">${br.advances??'—'}/${br.declines??'—'}</div>
+    <div class="c ${(br.advances>=br.declines)?'up':'down'}">${(br.advances>=br.declines)?'positive':'negative'}</div></div>`;
+  $('ticker').innerHTML=t||'<div class="tk">No index data</div>';
+
+  // commentary
+  $('llmTag').textContent=d.llm||'commentary agent';
+  $('commentary').innerHTML=(d.commentary||'').split('\n\n').map(p=>`<p>${p}</p>`).join('')||'<div class="empty">—</div>';
+
+  // mood
+  const f=d.forecast||{};
+  if(f.mood!=null){
+    const col=f.mood>=60?'var(--up)':f.mood<=40?'var(--down)':'var(--accent)';
+    $('mood').innerHTML=`<div class="mood"><div class="lbl">
+      <span class="score" style="color:${col}">${f.mood}<span style="font-size:13px;color:var(--dim)">/100</span></span>
+      <span class="name">${f.mood_label||''}</span></div>
+      <div class="bar"><span class="nub" style="left:${f.mood}%"></span></div>
+      <div class="scaleends"><span>Extreme Fear</span><span>Greed</span></div></div>`;
+  }else $('mood').innerHTML='';
+  const kl=f.key_levels||{};
+  $('levels').innerHTML=(kl.support||kl.resistance)?`<div class="stats">
+    <div class="st"><div class="k">Nifty Support</div><div class="vv down">${fmt(kl.support)}</div></div>
+    <div class="st"><div class="k">Nifty Resistance</div><div class="vv up">${fmt(kl.resistance)}</div></div></div>`:'';
+
+  // heat
+  $('heat').innerHTML=(d.sectors||[]).length?`<div class="heat">`+d.sectors.map(s=>{const[bg,c]=heat(s.change_pct);
+    return `<div class="hcell" style="background:${bg}"><div class="hn">${s.name}</div><div class="hc" style="color:${c}">${sgn(s.change_pct)}%</div></div>`;}).join('')+`</div>`:'<div class="empty">—</div>';
+
+  // movers
+  const m=d.movers||{};
+  $('movers').innerHTML=(m.gainers||[]).length?`<div class="movers">
+    <div class="mcol"><h3>▲ Gainers</h3>${m.gainers.map(x=>`<div class="mrow"><span class="t">${x.t}</span><span class="p up">${sgn(x.pct)}%</span></div>`).join('')}</div>
+    <div class="mcol"><h3>▼ Losers</h3>${m.losers.map(x=>`<div class="mrow"><span class="t">${x.t}</span><span class="p down">${sgn(x.pct)}%</span></div>`).join('')}</div></div>`:'<div class="empty">—</div>';
+
+  // forecast
+  $('forecast').innerHTML=(f.scenarios||[]).length?f.scenarios.map(s=>{
+    const tone=/bull/i.test(s.name)?'bull':/bear/i.test(s.name)?'bear':'base';
+    const col=tone==='bull'?'var(--up)':tone==='bear'?'var(--down)':'var(--accent)';
+    const ic=tone==='bull'?'▲':tone==='bear'?'▼':'■';
+    return `<div class="scn"><div class="top"><span class="nm ${tone}">${ic} ${s.name}</span><span class="pr" style="color:${col}">${s.prob}%</span></div>
+      <div class="meta"><b>Trigger:</b> ${s.trigger}<br><b>Target:</b> ${s.target}</div>
+      <div class="probbar"><i style="width:${s.prob}%;background:${col}"></i></div></div>`;}).join(''):'<div class="empty">—</div>';
+
+  // news
+  const nw=d.news||{};
+  $('news').innerHTML=(nw.headlines||[]).length?`<div class="news">
+    <div style="margin-bottom:10px;font-family:var(--mono);font-size:11px;color:var(--muted)">Overall:
+    <span class="badge ${nw.overall_sentiment}">${nw.overall_sentiment}</span>
+    <span style="margin-left:8px">score ${nw.sentiment_score}/100</span></div>`+
+    nw.headlines.map(h=>`<div class="ni"><div class="nt">${h.link?`<a href="${h.link}" target="_blank">${h.title}</a>`:h.title}</div>
+      <div class="nm2"><span>${h.source}</span><span class="badge ${h.sentiment}">${h.sentiment}</span></div></div>`).join('')+`</div>`:'<div class="empty">—</div>';
+
+  // macro + flows
+  const mc=d.macro||{};const keys=Object.keys(mc);
+  const fl=d.flows||{};let flowsHtml='';
+  if(fl.available){
+    flowsHtml=`<div class="st"><div class="k">FII Net (₹cr)${fl.date?' · '+fl.date:''}</div><div class="vv ${cls(fl.fii_net)}">${fmt(fl.fii_net)}</div></div>
+    <div class="st"><div class="k">DII Net (₹cr)</div><div class="vv ${cls(fl.dii_net)}">${fmt(fl.dii_net)}</div></div>`;
+  }
+  $('macro').innerHTML=(keys.length||flowsHtml)?`<div class="stats">`+flowsHtml+keys.map(k=>{const v=mc[k];
+    return `<div class="st"><div class="k">${k}</div><div class="vv ${v?cls(v.change_pct):''}">${v?fmt(v.last):'—'}${v&&v.change_pct!=null?` <span style="font-size:11px">(${sgn(v.change_pct)}%)</span>`:''}</div></div>`;}).join('')+`</div>`:'<div class="empty">—</div>';
+
+  // risk
+  $('risk').innerHTML=(d.risks||[]).length?`<ul class="risk">`+d.risks.map(r=>`<li>${r}</li>`).join('')+`</ul>`:'<div class="empty">—</div>';
+
+  $('foot').innerHTML=`MARKET13 · data as of ${d.as_of||'—'} · source: ${d.data_source||'—'}<br>
+    Multi-agent system · live figures may lag the exchange. Verify against official NSE/BSE.
+    Descriptive analysis — <b>not investment advice.</b>`;
+}
+
+// ===== intraday chart =====
+let chartSel=null;
+function buildSpark(points){
+  const W=560,H=160,pad=10;
+  const cs=points.map(p=>p.c);const min=Math.min(...cs),max=Math.max(...cs);const span=(max-min)||1;
+  const n=points.length;
+  const X=i=>pad+i*((W-2*pad)/((n-1)||1));
+  const Y=c=>H-pad-((c-min)/span)*(H-2*pad);
+  const line=points.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(p.c).toFixed(1)}`).join(' ');
+  const area=line+` L${X(n-1).toFixed(1)} ${H-pad} L${X(0).toFixed(1)} ${H-pad} Z`;
+  const up=points[n-1].c>=points[0].c;const col=up?'var(--up)':'var(--down)';
+  const gid='g'+Math.random().toString(36).slice(2,7);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${col}" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#${gid})"/>
+    <path d="${line}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+function renderIntraday(){
+  const data=window.__intraday||{};const names=Object.keys(data);
+  if(!names.length){$('chartChips').innerHTML='';$('chart').innerHTML='<div class="empty">No intraday data — run the pipeline.</div>';return;}
+  if(!chartSel||!data[chartSel])chartSel=names[0];
+  $('chartChips').innerHTML=names.map(n=>`<span class="chip ${n===chartSel?'on':''}" data-n="${n}">${n}</span>`).join('');
+  $('chartChips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{chartSel=c.dataset.n;renderIntraday();});
+  const s=data[chartSel];const pts=s.points||[];
+  if(!pts.length){$('chart').innerHTML='<div class="empty">—</div>';return;}
+  const last=pts[pts.length-1].c;
+  $('chart').innerHTML=`<div class="chartwrap">
+    <div class="chartmeta"><span class="px">${fmt(last)}</span>
+      <span class="ch ${cls(s.change_pct)}">${sgn(s.change_pct)}% today</span>
+      <span class="lab">${pts[0].t}–${pts[pts.length-1].t} · 5m</span></div>
+    ${buildSpark(pts)}</div>`;
+}
+
+// ===== watchlist =====
+const WL_DEF=['RELIANCE','TCS','INFY','HDFCBANK','TATAMOTORS'];
+function getWL(){try{return JSON.parse(localStorage.getItem('m13_watchlist'))||WL_DEF;}catch(e){return WL_DEF;}}
+function setWL(a){try{localStorage.setItem('m13_watchlist',JSON.stringify(a));}catch(e){}}
+async function loadWatchlist(){
+  const syms=getWL();
+  if(!syms.length){$('watchlist').innerHTML='<div class="empty">Add a symbol below.</div>';return;}
+  $('watchlist').innerHTML='<div class="skel" style="width:100%"></div>';
+  try{
+    const r=await fetch('/api/watchlist?symbols='+encodeURIComponent(syms.join(',')));
+    const d=await r.json();
+    $('watchlist').innerHTML=(d.watchlist||[]).map(w=>`<div class="wlrow">
+      <span class="s">${w.symbol}</span>
+      <span class="r"><span class="px">${fmt(w.last)}</span>
+        <span class="pc ${cls(w.change_pct)}">${w.change_pct==null?'—':sgn(w.change_pct)+'%'}</span>
+        <span class="x" data-s="${w.symbol}">×</span></span></div>`).join('');
+    $('watchlist').querySelectorAll('.x').forEach(x=>x.onclick=()=>{setWL(getWL().filter(s=>s!==x.dataset.s));loadWatchlist();});
+  }catch(e){$('watchlist').innerHTML='<div class="empty">Could not load watchlist.</div>';}
+}
+function addWL(){
+  const v=$('wlIn').value.trim().toUpperCase();if(!v)return;
+  const a=getWL();if(!a.includes(v))a.push(v);setWL(a);$('wlIn').value='';loadWatchlist();
+}
+
+async function ask(){
+  const q=$('askIn').value.trim();if(!q)return;
+  $('askBtn').disabled=true;$('askBtn').textContent='…';skel($('ans'),3);
+  try{const r=await fetch('/api/ask?q='+encodeURIComponent(q));const d=await r.json();$('ans').textContent=d.answer;}
+  catch(e){$('ans').textContent='Could not reach the research agent.';}
+  $('askBtn').disabled=false;$('askBtn').textContent='Ask';
+}
+
+$('runBtn').onclick=run;
+$('askBtn').onclick=ask;
+$('askIn').addEventListener('keydown',e=>{if(e.key==='Enter')ask();});
+$('wlBtn').onclick=addWL;
+$('wlIn').addEventListener('keydown',e=>{if(e.key==='Enter')addWL();});
+$('autoT').onclick=()=>{auto=!auto;$('sw').className='sw'+(auto?' on':'');
+  if(auto){timer=setInterval(()=>{run();loadWatchlist();},300000);}else clearInterval(timer);};
+// initial: load the watchlist immediately (independent of the main pipeline)
+loadWatchlist();
+</script>
+</body>
+</html>
