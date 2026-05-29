@@ -2,9 +2,9 @@
 
     python run.py
 """
+import os
 import threading
 import webbrowser
-
 import uvicorn
 
 from backend.config import config
@@ -15,6 +15,15 @@ def _open():
 
 
 if __name__ == "__main__":
-    print(f"\n  MARKET13  ·  http://{config.HOST}:{config.PORT}\n")
+    port = int(os.environ.get("PORT", config.PORT))
+
+    print(f"\n  MARKET13  ·  http://0.0.0.0:{port}\n")
+
     threading.Timer(1.8, _open).start()
-    uvicorn.run("backend.server:app", host=config.HOST, port=config.PORT, reload=False)
+
+    uvicorn.run(
+        "backend.server:app",
+        host="0.0.0.0",
+        port=port,
+        reload=False
+    )
